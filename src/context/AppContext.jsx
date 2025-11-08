@@ -16,12 +16,15 @@ const AppContextProvider = (props) => {
   
   // Log for debugging in production
   useEffect(() => {
-    if (!import.meta.env.VITE_BACKEND_URL) {
-      console.warn('⚠️ VITE_BACKEND_URL not found in environment variables')
-      console.warn('Using default: http://localhost:4000')
-      console.warn('To fix: Set VITE_BACKEND_URL in Vercel environment variables')
-    } else {
-      console.log('✅ Backend URL configured:', backendUrl)
+    if (typeof window !== 'undefined') {
+      if (!import.meta.env.VITE_BACKEND_URL) {
+        console.warn('⚠️ VITE_BACKEND_URL not found in environment variables')
+        console.warn('Using default: http://localhost:4000')
+        console.warn('⚠️ This will not work in production!')
+        console.warn('📝 To fix: Set VITE_BACKEND_URL in Vercel project settings → Environment Variables')
+      } else {
+        console.log('✅ Backend URL configured:', backendUrl)
+      }
     }
   }, [backendUrl])
 
@@ -75,7 +78,9 @@ const AppContextProvider = (props) => {
         const isProduction = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
         if (isProduction) {
           console.error('❌ Backend URL not configured in production!')
-          toast.error('Backend URL not configured. Please contact administrator.')
+          console.error('⚠️ Please set VITE_BACKEND_URL in Vercel environment variables')
+          // Don't show toast immediately on page load - it's annoying
+          // toast.error('Backend URL not configured. Please contact administrator.')
           return
         }
       }
@@ -85,15 +90,24 @@ const AppContextProvider = (props) => {
 
       const { data } = await axiosInstance.get('/api/doctor/list')
       if (data.success) {
-        setDoctors(data.doctors)
+        setDoctors(data.doctors || [])
       } else {
-        toast.error(data.message || 'Failed to load doctors')
+        console.warn('Failed to load doctors:', data.message)
+        // Only show toast for actual errors, not warnings
+        // toast.error(data.message || 'Failed to load doctors')
       }
 
     } catch (error) {
       console.error('Error fetching doctors:', error)
-      const errorMessage = error.userMessage || error.message || 'Failed to load doctors'
-      toast.error(errorMessage)
+      // Don't show toast on initial load - let the page render
+      // Users will see empty doctor list which is acceptable
+      if (error.response) {
+        // Server responded with error - log but don't annoy user
+        console.warn('Backend error:', error.response.status, error.response.data)
+      } else if (error.request) {
+        // No response - backend might be down
+        console.warn('Backend not reachable. Please check if backend is deployed and VITE_BACKEND_URL is set correctly.')
+      }
     }
 
   }
