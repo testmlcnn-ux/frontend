@@ -3,7 +3,7 @@ import { assets } from '../assets/assets_frontend/assets'
 
 const Header = () => {
   return (
-    <div className='flex flex-col md:flex-row flex-wrap bg-gradient-to-br from-primary via-primary to-blue-600 rounded-2xl px-6 md:px-10 lg:px-20 shadow-2xl overflow-hidden relative'>
+    <div className='flex flex-col md:flex-row flex-wrap bg-gradient-to-br from-primary via-primary to-blue-600 dark:from-accent dark:via-accent dark:to-orange-600 rounded-2xl px-6 md:px-10 lg:px-20 shadow-2xl overflow-hidden relative'>
 
       {/* Background decoration */}
       <div className='absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2'></div>

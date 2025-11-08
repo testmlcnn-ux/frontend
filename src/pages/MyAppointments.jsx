@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { AppContext } from '../context/AppContext'
 import { toast } from 'react-toastify'
-import axios from 'axios'
+import axiosInstance from '../utils/axiosConfig'
 
 const MyAppointments = () => {
 
@@ -18,16 +18,18 @@ const MyAppointments = () => {
 
     try {
 
-      const { data } = await axios.get(backendUrl + '/api/user/appointments', { headers: { token } })
+      const { data } = await axiosInstance.get('/api/user/appointments', { headers: { token } })
 
       if (data.success) {
         setAppointments(data.appointments.reverse())
-        console.log(data.appointments)
+      } else {
+        toast.error(data.message || 'Failed to load appointments')
       }
 
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      console.error('Error loading appointments:', error)
+      const errorMessage = error.userMessage || error.message || 'Failed to load appointments'
+      toast.error(errorMessage)
     }
 
   }
@@ -36,19 +38,20 @@ const MyAppointments = () => {
 
     try {
 
-      const { data } = await axios.post(backendUrl + '/api/user/cancel-appointment', { appointmentId }, { headers: { token } })
+      const { data } = await axiosInstance.post('/api/user/cancel-appointment', { appointmentId }, { headers: { token } })
 
       if (data.success) {
         toast.success(data.message)
         getUserAppointments()
         getDoctorsData()
       } else {
-        toast.error(data.message)
+        toast.error(data.message || 'Failed to cancel appointment')
       }
 
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      console.error('Error canceling appointment:', error)
+      const errorMessage = error.userMessage || error.message || 'Failed to cancel appointment'
+      toast.error(errorMessage)
     }
 
   }

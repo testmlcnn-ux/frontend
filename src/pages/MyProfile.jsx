@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react'
 import { AppContext } from '../context/AppContext'
 import { assets } from '../assets/assets_frontend/assets'
 import { toast } from 'react-toastify'
-import axios from 'axios'
+import axiosInstance from '../utils/axiosConfig'
 
 const MyProfile = () => {
 
@@ -25,7 +25,12 @@ const MyProfile = () => {
 
       image && formData.append('image', image)
 
-      const { data } = await axios.post(backendUrl + '/api/user/update-profile', formData, { headers: { token } })
+      const { data } = await axiosInstance.post('/api/user/update-profile', formData, { 
+        headers: { 
+          token
+          // Note: Don't set Content-Type for FormData - browser will set it with boundary
+        } 
+      })
 
       if (data.success) {
         toast.success(data.message)
@@ -33,12 +38,13 @@ const MyProfile = () => {
         setIsEdit(false)
         setImage(false)
       } else {
-        toast.error(data.message)
+        toast.error(data.message || 'Failed to update profile')
       }
 
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      console.error('Error updating profile:', error)
+      const errorMessage = error.userMessage || error.message || 'Failed to update profile'
+      toast.error(errorMessage)
     }
 
   }

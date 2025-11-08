@@ -15,7 +15,7 @@ import Footer from './components/Footer'
 
 const App = () => {
   return (
-    <div className='mx-4 sm:mx-[10%]'>
+    <div className='mx-4 sm:mx-[10%] min-h-screen bg-gray-50 dark:bg-dark-bg transition-colors duration-300'>
       <ToastContainer />
       <Navbar />
       <Routes>

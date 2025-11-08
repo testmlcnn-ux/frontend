@@ -10,7 +10,7 @@
 }
 
 body {
-  @apply bg-gray-50;
+  @apply bg-gray-50 dark:bg-dark-bg transition-colors duration-300;
 }
 
 .active hr{
@@ -22,20 +22,20 @@ body {
 }
 
 ::-webkit-scrollbar-track{
-  @apply bg-gray-100
+  @apply bg-gray-100 dark:bg-dark-card
 }
 
 ::-webkit-scrollbar-thumb{
-  @apply bg-primary rounded-full
+  @apply bg-primary dark:bg-accent rounded-full
 }
 
 ::-webkit-scrollbar-thumb:hover{
-  @apply bg-primary/80
+  @apply bg-primary/80 dark:bg-accent/80
 }
 
 @media (max-width: 740px) {
   .active p{
-    @apply text-white bg-primary
+    @apply text-white bg-primary dark:bg-accent
   }
 }
 
